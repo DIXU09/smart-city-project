@@ -20,16 +20,26 @@ def home(request):
             image=image
         )
 
-        return redirect('home')   # ya return redirect('/')
+        return redirect('home')   # 🔥 duplicate problem fix
 
     complaints = Complaint.objects.filter(user=request.user)
 
+    # 🔥 COUNT SYSTEM (IMPORTANT)
+    total = complaints.count()
+    pending = complaints.filter(status='Pending').count()
+    in_progress = complaints.filter(status='In Progress').count()
+    resolved = complaints.filter(status='Resolved').count()
+
     return render(request, 'home.html', {
-        'complaints': complaints
+        'complaints': complaints,
+        'total': total,
+        'pending': pending,
+        'in_progress': in_progress,
+        'resolved': resolved
     })
 
 
-# 👤 PROFILE (ONLY ONE FUNCTION)
+# 👤 PROFILE
 @login_required
 def profile(request):
 

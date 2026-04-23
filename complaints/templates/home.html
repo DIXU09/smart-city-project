@@ -1,77 +1,142 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Dashboard</title>
+    <title>Smart Dashboard</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <style>
-        body {
-            background: linear-gradient(120deg, #eef2f7, #d9e4ff);
+
+        /* 🎨 THEMES */
+
+        body.theme-light {
+            background: #f4f7fb;
+            color: #000;
         }
-        .card {
-            border-radius: 15px;
+
+        body.theme-dark {
+            background: #0f172a;
+            color: #fff;
         }
-        .stats-card {
-            text-align: center;
-            padding: 20px;
+
+        body.theme-blue {
+            background: linear-gradient(120deg, #1e3c72, #2a5298);
             color: white;
         }
+
+        .navbar {
+            border-radius: 0 0 15px 15px;
+        }
+
+        .card {
+            border-radius: 15px;
+            border: none;
+        }
+
+        body.theme-dark .card {
+            background: #1e293b;
+            color: white;
+        }
+
+        body.theme-blue .card {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .stats-card {
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .stats-card:hover {
+            transform: scale(1.05);
+        }
+
+        .badge {
+            font-size: 14px;
+        }
+
+        .profile-name {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .theme-btn {
+            margin-right: 5px;
+        }
+
     </style>
 </head>
 
-<body>
+<!-- 🔥 CHANGE ONLY THIS CLASS -->
+<body class="theme-dark">
 
 <!-- NAVBAR -->
-<nav class="navbar navbar-dark bg-dark px-4">
-    <span class="navbar-brand">🚀 Smart City Dashboard</span>
+<nav class="navbar navbar-dark bg-dark px-4 d-flex justify-content-between">
 
-    
+    <span class="navbar-brand">🚀 Smart City</span>
 
     <div>
 
-        <a href="/profile/" class="btn btn-light me-2">Profile</a>
-        
+        <span class="profile-name">👤 {{ request.user.username }}</span>
 
-        <!-- FIXED LOGOUT -->
+        <a href="/profile/" class="btn btn-light btn-sm">Profile</a>
+
         <form action="{% url 'logout' %}" method="POST" style="display:inline;">
             {% csrf_token %}
             <button class="btn btn-danger btn-sm">Logout</button>
         </form>
+
     </div>
 </nav>
 
 <div class="container mt-4">
 
+    <!-- 🎨 THEME SWITCH BUTTONS -->
+    <div class="mb-3">
+        <button onclick="changeTheme('theme-light')" class="btn btn-outline-dark btn-sm theme-btn">Light</button>
+        <button onclick="changeTheme('theme-dark')" class="btn btn-outline-light btn-sm theme-btn">Dark</button>
+        <button onclick="changeTheme('theme-blue')" class="btn btn-outline-primary btn-sm theme-btn">Blue</button>
+    </div>
+
     <!-- STATS -->
     <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="card bg-primary stats-card">
-                <h4>Total</h4>
+
+        <div class="col-md-3">
+            <div class="card stats-card bg-primary text-white">
+                Total
                 <h2>{{ total }}</h2>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-warning stats-card">
-                <h4>Pending</h4>
+
+        <div class="col-md-3">
+            <div class="card stats-card bg-warning text-dark">
+                Pending
                 <h2>{{ pending }}</h2>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-success stats-card">
-                <h4>Resolved</h4>
+
+        <div class="col-md-3">
+            <div class="card stats-card bg-info text-white">
+                In Progress
+                <h2>{{ in_progress }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stats-card bg-success text-white">
+                Resolved
                 <h2>{{ resolved }}</h2>
             </div>
         </div>
+
     </div>
 
     <!-- FORM -->
-    <div class="card p-4 shadow mb-4">
+    <div class="card p-4 mb-4">
         <h4>🚧 Report Problem</h4>
-
-        <div class="alert alert-danger text-center">
-    ⚠️ Only submit genuine problems. Fake or spam complaints may lead to penalty (₹500 fine) as per rules.
-</div>
 
         <form method="POST" enctype="multipart/form-data">
             {% csrf_token %}
@@ -83,16 +148,13 @@
     </div>
 
     <!-- COMPLAINTS -->
-    <h4>📋 Your Complaints</h4>
+    <h4>📋 Complaints</h4>
 
     {% for c in complaints %}
-        <div class="card p-3 mb-3 shadow-sm">
-            <h5>{{ c.title }}</h5>
-            <p>{{ c.description }}</p>
+    <div class="card p-3 mb-3">
 
-            {% if c.image %}
-                <img src="{{ c.image.url }}" class="img-fluid mb-2" style="max-height:200px;">
-            {% endif %}
+        <div class="d-flex justify-content-between">
+            <h5>{{ c.title }}</h5>
 
             <span class="badge 
                 {% if c.status == 'Pending' %} bg-warning
@@ -103,11 +165,24 @@
                 {{ c.status }}
             </span>
         </div>
-    {% empty %}
-        <p>No complaints yet.</p>
+
+        <p>{{ c.description }}</p>
+
+        {% if c.image %}
+            <img src="{{ c.image.url }}" class="img-fluid rounded" style="max-height:200px;">
+        {% endif %}
+
+    </div>
     {% endfor %}
 
 </div>
+
+<!-- 🔥 THEME SWITCH SCRIPT -->
+<script>
+function changeTheme(theme) {
+    document.body.className = theme;
+}
+</script>
 
 </body>
 </html>
